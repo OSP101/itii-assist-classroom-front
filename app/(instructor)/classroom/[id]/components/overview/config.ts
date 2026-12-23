@@ -37,6 +37,18 @@ export const ASSIGNMENT_TYPE_CONFIG: Record<string, {
         borderClass: "border-amber-200",
         gradientClass: "from-amber-500 to-amber-600",
     },
+    quiz: {
+        label: "Quiz",
+        shortLabel: "Quiz",
+        labelKey: "assignmentTypeQuiz",
+        shortLabelKey: "assignmentTypeQuiz",
+        icon: "solar:checklist-bold",
+        color: "success",
+        bgClass: "bg-teal-100",
+        textClass: "text-teal-700",
+        borderClass: "border-teal-200",
+        gradientClass: "from-teal-600 to-teal-700",
+    },
     permanent_group: {
         label: "งานกลุ่ม",
         shortLabel: "งานกลุ่ม",

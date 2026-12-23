@@ -559,11 +559,12 @@ export function useSettingsTab({ courseId, course, onCourseUpdate }: UseSettings
             };
 
             // ════════════════════════════════════════════════════════════════
-            // Sheets 1-3: Score matrices (individual, assignment, permanent group)
+            // Score matrices by assignment type
             // ════════════════════════════════════════════════════════════════
-            const scoreTypes: Array<{ key: "individual" | "assignment" | "permanent_group"; sheet: string }> = [
+            const scoreTypes: Array<{ key: "individual" | "assignment" | "quiz" | "permanent_group"; sheet: string }> = [
                 { key: "individual",      sheet: "คะแนนแลป" },
                 { key: "assignment",      sheet: "คะแนนการบ้าน" },
+                { key: "quiz", sheet: "Quiz" },
                 { key: "permanent_group", sheet: "คะแนนกลุ่ม" },
             ];
 
@@ -572,6 +573,7 @@ export function useSettingsTab({ courseId, course, onCourseUpdate }: UseSettings
                 total_lab: number; total_lab_max: number;
                 total_hw: number;  total_hw_max: number;
                 total_group: number; total_group_max: number;
+                total_quiz: number; total_quiz_max: number;
                 bonus: number;
             };
             const summaryMap = new Map<string, SummaryEntry>();
@@ -581,8 +583,9 @@ export function useSettingsTab({ courseId, course, onCourseUpdate }: UseSettings
             );
 
             matrices.forEach((matrix, idx) => {
+                const { key, sheet } = scoreTypes[idx];
                 if (!matrix) {
-                    const ws = wb.addWorksheet(scoreTypes[idx].sheet);
+                    const ws = wb.addWorksheet(sheet);
                     ws.addRow(["ไม่มีข้อมูลคะแนน"]);
                     return;
                 }
@@ -592,19 +595,21 @@ export function useSettingsTab({ courseId, course, onCourseUpdate }: UseSettings
                         total_lab: 0, total_lab_max: 0,
                         total_hw: 0,  total_hw_max: 0,
                         total_group: 0, total_group_max: 0,
+                        total_quiz: 0, total_quiz_max: 0,
                         bonus: stu.bonus_score,
                     };
-                    if (idx === 0) { prev.total_lab   = stu.total_score; prev.total_lab_max   = stu.total_max_score; }
-                    if (idx === 1) { prev.total_hw    = stu.total_score; prev.total_hw_max    = stu.total_max_score; }
-                    if (idx === 2) { prev.total_group = stu.total_score; prev.total_group_max = stu.total_max_score; }
+                    if (key === "individual") { prev.total_lab   = stu.total_score; prev.total_lab_max   = stu.total_max_score; }
+                    if (key === "assignment") { prev.total_hw    = stu.total_score; prev.total_hw_max    = stu.total_max_score; }
+                    if (key === "permanent_group") { prev.total_group = stu.total_score; prev.total_group_max = stu.total_max_score; }
+                    if (key === "quiz") { prev.total_quiz = stu.total_score; prev.total_quiz_max = stu.total_max_score; }
                     prev.bonus = stu.bonus_score;
                     summaryMap.set(stu.student_id, prev);
                 }
-                buildScoreSheet(matrix, scoreTypes[idx].sheet, scoreTypes[idx].key === "permanent_group");
+                buildScoreSheet(matrix, sheet, key === "permanent_group");
             });
 
             // ════════════════════════════════════════════════════════════════
-            // Sheet 4: คะแนนกลุ่ม (สัปดาห์) — weekly group
+            // คะแนนกลุ่ม (สัปดาห์) — weekly group
             // Columns: รหัสนักศึกษา | ชื่อ-นามสกุล | กลุ่มเรียน | [Asgmt 1 scores] | ...
             // Group name is shown as an Excel note on each score cell
             // ════════════════════════════════════════════════════════════════
@@ -1158,10 +1163,11 @@ export function useSettingsTab({ courseId, course, onCourseUpdate }: UseSettings
             const labMax   = firstEntry?.total_lab_max   ?? 0;
             const hwMax    = firstEntry?.total_hw_max    ?? 0;
             const groupMax = firstEntry?.total_group_max ?? 0;
+            const quizMax = firstEntry?.total_quiz_max ?? 0;
 
             const sumWs = wb.addWorksheet("สรุปคะแนน");
             // Col widths
-            [16, 28, 10, 14, 14, 14, 14, 16, 14, 16, 12].forEach((w, i) => { sumWs.getColumn(i + 1).width = w; });
+            [16, 28, 10, 14, 14, 14, 14, 16, 14, 16, 12, 14].forEach((w, i) => { sumWs.getColumn(i + 1).width = w; });
             sumWs.getRow(1).height = 30;
             sumWs.getRow(2).height = 22;
 
@@ -1176,7 +1182,8 @@ export function useSettingsTab({ courseId, course, onCourseUpdate }: UseSettings
             sr1.getCell(7).value  = "สอบกลางภาค";
             sr1.getCell(9).value  = "สอบปลายภาค";
             sr1.getCell(11).value = "คะแนนพิเศษ";
-            for (let c = 1; c <= 11; c++) applyHdr1(sr1.getCell(c));
+            sr1.getCell(12).value = `รวม Quiz (${quizMax})`;
+            for (let c = 1; c <= 12; c++) applyHdr1(sr1.getCell(c));
 
             // Row 2 sub-headers
             const sr2 = sumWs.getRow(2);
@@ -1184,10 +1191,10 @@ export function useSettingsTab({ courseId, course, onCourseUpdate }: UseSettings
             sr2.getCell(8).value  = `บรรยาย (${mLecMax})`;
             sr2.getCell(9).value  = `แลป (${fLabMax})`;
             sr2.getCell(10).value = `บรรยาย (${fLecMax})`;
-            for (let c = 1; c <= 11; c++) applyHdr2(sr2.getCell(c));
+            for (let c = 1; c <= 12; c++) applyHdr2(sr2.getCell(c));
 
             // Merges
-            [1,2,3,4,5,6,11].forEach(c => sumWs.mergeCells(1, c, 2, c));   // vertical
+            [1,2,3,4,5,6,11,12].forEach(c => sumWs.mergeCells(1, c, 2, c));   // vertical
             sumWs.mergeCells(1, 7, 1, 8);   // สอบกลางภาค
             sumWs.mergeCells(1, 9, 1, 10);  // สอบปลายภาค
 
@@ -1202,9 +1209,9 @@ export function useSettingsTab({ courseId, course, onCourseUpdate }: UseSettings
                     data.total_lab, data.total_hw, data.total_group,
                     exam.midterm_lab, exam.midterm_lecture,
                     exam.final_lab,   exam.final_lecture,
-                    bonus,
+                    bonus, data.total_quiz,
                 ];
-                const maxes = [null, null, null, labMax, hwMax, groupMax, mLabMax, mLecMax, fLabMax, fLecMax, null];
+                const maxes = [null, null, null, labMax, hwMax, groupMax, mLabMax, mLecMax, fLabMax, fLecMax, null, quizMax];
 
                 vals.forEach((v, i) => {
                     const cell = r.getCell(i + 1);
@@ -1219,7 +1226,7 @@ export function useSettingsTab({ courseId, course, onCourseUpdate }: UseSettings
                             const argb = scoreArgb(v as number | null, mx);
                             if (argb) {
                                 cell.fill = solidFill(argb);
-                                cell.font = { color: { argb: scoreWhite(v as number | null, mx) ? "FFFFFFFF" : "FF1E293B" }, bold: i === 3 || i === 4 || i === 5, size: 10 };
+                                cell.font = { color: { argb: scoreWhite(v as number | null, mx) ? "FFFFFFFF" : "FF1E293B" }, bold: i === 3 || i === 4 || i === 5 || i === 11, size: 10 };
                             }
                         } else if (i === 10) {
                             // Bonus: highlight if > 0

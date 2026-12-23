@@ -13,6 +13,7 @@ import type { AssignmentType } from "../types";
 import type { AttendanceSession } from "@/services/attendance.service";
 import assignmentService, {
     SubItemsHaveScoresError,
+    type AssignmentKind,
     type CreateAssignmentData,
     type SubItemWithScores,
     type UpdateAssignmentData,
@@ -29,7 +30,6 @@ const MAX_SCORE_LIMIT = 999.99;
 // assignments.name is varchar(255).
 const NAME_MAX_LENGTH = 255;
 
-type AssignmentKind = "individual" | "permanent_group" | "weekly_group" | "assignment";
 type PublishMode = "draft" | "schedule" | "now";
 type StepIndex = 0 | 1 | 2 | 3;
 
@@ -148,7 +148,7 @@ interface AssignmentModalProps {
     onClose: () => void;
     courseId: string;
     editingAssignment: AssignmentType | null;
-    onSuccess: () => void;
+    onSuccess: (type: AssignmentKind) => void;
     weeklyTeams?: Record<number, unknown[]>;
     isCourseActive?: boolean;
 }
@@ -203,6 +203,17 @@ const TYPE_OPTIONS: TypeOption[] = [
         selectedCard: "border-amber-500 bg-amber-50 dark:border-amber-400 dark:bg-amber-500/12",
         selectedIcon: "bg-amber-500 text-white",
         chip: "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-200",
+    },
+    {
+        key: "quiz",
+        icon: "solar:checklist-bold",
+        label: "Quiz",
+        labelEn: "Quiz",
+        hint: "แบบทดสอบรายบุคคล",
+        hintEn: "Individual quiz",
+        selectedCard: "border-teal-600 bg-teal-50 dark:border-teal-400 dark:bg-teal-500/12",
+        selectedIcon: "bg-teal-700 text-white",
+        chip: "bg-teal-100 text-teal-800 dark:bg-teal-500/20 dark:text-teal-200",
     },
     {
         key: "permanent_group",
@@ -674,7 +685,7 @@ function AssignmentModalComponent({
                 timeout: 3000,
                 shouldShowTimeoutProgress: true,
             });
-            onSuccess();
+            onSuccess(formData.assignment_type);
             onClose();
         } catch (error: unknown) {
             // Not a failure: the backend is asking whether the scores may go.
@@ -817,7 +828,7 @@ function AssignmentModalComponent({
                 <legend className="mb-2.5 text-sm font-medium text-default-700">
                     {isEnglish ? "Assignment type" : "ประเภทงาน"}
                 </legend>
-                <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-5">
                     {TYPE_OPTIONS.map((option) => {
                         const selected = formData.assignment_type === option.key;
                         return (

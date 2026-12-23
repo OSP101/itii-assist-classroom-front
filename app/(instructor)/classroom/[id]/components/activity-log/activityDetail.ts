@@ -195,6 +195,7 @@ function valueLabels(isEnglish: boolean): Record<string, string> {
     "result:network_blocked": isEnglish ? "Blocked by campus guard" : "ถูกด่านเครือข่ายปฏิเสธ",
     "result:rate_limited": isEnglish ? "Rate limited" : "พยายามถี่เกินไป",
     "assignment_type:individual": isEnglish ? "Individual" : "งานเดี่ยว",
+    "assignment_type:quiz": "Quiz",
     "assignment_type:group": isEnglish ? "Group" : "งานกลุ่ม",
     "assignment_type:weekly_group": isEnglish ? "Weekly group" : "งานกลุ่มรายสัปดาห์",
     "status:offline": isEnglish ? "Offline" : "ออฟไลน์",

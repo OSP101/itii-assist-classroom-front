@@ -2233,6 +2233,9 @@ export function ClassroomDetailPage({ initialTab = "overview" }: ClassroomDetail
                     canGradeAssignments={currentCoursePermissions.grade_assignments}
                     canEditScores={currentCoursePermissions.edit_scores}
                     onScoreSubmitted={() => {
+                        if (scoreModalAssignment?.assignment_type === "quiz") {
+                            fetchAssignments(true, true);
+                        }
                         fetchOverview(true);
                         if (scores.selectedAssignment) {
                             scores.fetchScores(scores.selectedAssignment);

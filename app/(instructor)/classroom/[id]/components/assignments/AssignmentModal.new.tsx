@@ -21,7 +21,7 @@ interface LocalSubItem {
 
 interface AssignmentFormData {
     name: string;
-    assignment_type: "individual" | "permanent_group" | "weekly_group" | "assignment";
+    assignment_type: AssignmentType["assignment_type"];
     week_number?: number;
     linked_attendance_session_ids: number[];
     linked_attendance_session_id: number | null;

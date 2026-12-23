@@ -105,6 +105,7 @@ interface ScoreSummaryTabViewProps {
     columnAverages: Record<string, { value: number; count: number }>;
     labCount: number;
     assignmentCount: number;
+    quizCount: number;
     groupCount: number;
     weeklyGroupCount: number;
     weeklySortWeekOptions: string[];
@@ -166,6 +167,7 @@ const ScoreSummaryTabView = memo(function ScoreSummaryTabView({
     columnAverages,
     labCount,
     assignmentCount,
+    quizCount,
     groupCount,
     weeklyGroupCount,
     weeklySortWeekOptions,
@@ -218,6 +220,7 @@ const ScoreSummaryTabView = memo(function ScoreSummaryTabView({
             </div>
 
             {/* Tabs */}
+            <div className="overflow-x-auto">
             <Tabs
                 selectedKey={selectedTab}
                 onSelectionChange={(key) => onSetSelectedTab(key as AssignmentTabType)}
@@ -256,6 +259,19 @@ const ScoreSummaryTabView = memo(function ScoreSummaryTabView({
                     }
                 />
                 <Tab
+                    key="quiz"
+                    title={
+                        <div className="flex items-center gap-2">
+                            <span>Quiz</span>
+                            {quizCount > 0 && (
+                                <Chip size="sm" variant="flat" className="bg-teal-100 text-teal-800 h-5 px-1.5 text-xs">
+                                    {quizCount}
+                                </Chip>
+                            )}
+                        </div>
+                    }
+                />
+                <Tab
                     key="group"
                     title={
                         <div className="flex items-center gap-2">
@@ -282,6 +298,7 @@ const ScoreSummaryTabView = memo(function ScoreSummaryTabView({
                     }
                 />
             </Tabs>
+            </div>
 
             {/* Filter Bar */}
             <Card className="shadow-sm">
@@ -418,7 +435,9 @@ const ScoreSummaryTabView = memo(function ScoreSummaryTabView({
                                     ? (isEnglish ? "No labs yet" : "ยังไม่มีLab")
                                     : selectedTab === "assignment"
                                         ? (isEnglish ? "No assignments yet" : "ยังไม่มีAssignment")
-                                        : selectedTab === "weekly_group"
+                                        : selectedTab === "quiz"
+                                            ? (isEnglish ? "No quizzes yet" : "ยังไม่มี Quiz")
+                                            : selectedTab === "weekly_group"
                                             ? (isEnglish ? "No weekly group work for this week" : "ยังไม่มีงานกลุ่มสัปดาห์ในสัปดาห์ที่เลือก")
                                         : (isEnglish ? "No group work yet" : "ยังไม่มีงานกลุ่ม")}
                             </p>

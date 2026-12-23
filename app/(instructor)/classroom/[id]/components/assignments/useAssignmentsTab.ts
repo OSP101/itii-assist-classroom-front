@@ -31,6 +31,7 @@ export interface UseAssignmentsTabReturn {
     // Computed
     labAssignments: AssignmentType[];
     homeworkAssignments: AssignmentType[];
+    quizAssignments: AssignmentType[];
     groupAssignments: AssignmentType[];
     currentAssignments: AssignmentType[];
     courseId: string;
@@ -120,6 +121,11 @@ export function useAssignmentsTab({
         [assignments]
     );
     
+    const quizAssignments = useMemo(() =>
+        assignments.filter(a => a.assignment_type === "quiz"),
+        [assignments]
+    );
+
     const groupAssignments = useMemo(() => 
         assignments.filter(a => a.assignment_type === "permanent_group" || a.assignment_type === "weekly_group"),
         [assignments]
@@ -129,13 +135,14 @@ export function useAssignmentsTab({
     const currentAssignments = useMemo(() => {
         let list = labAssignments;
         if (activeTab === "assignment") list = homeworkAssignments;
+        if (activeTab === "quiz") list = quizAssignments;
         if (activeTab === "group") list = groupAssignments;
 
         if (searchQuery) {
             list = list.filter(a => a.name.toLowerCase().includes(searchQuery.toLowerCase()));
         }
         return list;
-    }, [activeTab, searchQuery, labAssignments, homeworkAssignments, groupAssignments]);
+    }, [activeTab, searchQuery, labAssignments, homeworkAssignments, quizAssignments, groupAssignments]);
 
     // Drag-reorder handlers
     const handleDragStart = useCallback((id: number) => {
@@ -143,9 +150,10 @@ export function useAssignmentsTab({
         // Snapshot the current tab list (without search filter) for reorder calculation
         let tabList = labAssignments;
         if (activeTab === "assignment") tabList = homeworkAssignments;
+        if (activeTab === "quiz") tabList = quizAssignments;
         if (activeTab === "group") tabList = groupAssignments;
         dragSourceList.current = tabList;
-    }, [activeTab, labAssignments, homeworkAssignments, groupAssignments]);
+    }, [activeTab, labAssignments, homeworkAssignments, quizAssignments, groupAssignments]);
 
     const handleDragOver = useCallback((id: number) => {
         if (id !== draggingId) setDragOverId(id);
@@ -292,6 +300,7 @@ export function useAssignmentsTab({
         // Computed
         labAssignments,
         homeworkAssignments,
+        quizAssignments,
         groupAssignments,
         currentAssignments,
         courseId,

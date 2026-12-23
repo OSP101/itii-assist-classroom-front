@@ -188,6 +188,15 @@ const scoreService = {
         return response.success;
     },
 
+    async importQuizScores(data: {
+        assignment_id: number;
+        sub_item_id?: number;
+        scores: { student_id: number; score: number }[];
+    }): Promise<void> {
+        const response = await api.post<{ count: number }>('/scores/quiz-import', data);
+        if (!response.success) throw new Error(getApiErrorMessage(response));
+    },
+
     /**
      * Submit group score
      */
@@ -441,7 +450,7 @@ const scoreService = {
         courseId: string,
         options?: {
             sectionId?: number;
-            assignmentType?: 'individual' | 'assignment' | 'group' | 'permanent_group' | 'weekly_group';
+            assignmentType?: 'individual' | 'assignment' | 'quiz' | 'group' | 'permanent_group' | 'weekly_group';
         }
     ): Promise<ScoreSummaryMatrix | null> {
         let url = `/scores/matrix?course_id=${courseId}`;

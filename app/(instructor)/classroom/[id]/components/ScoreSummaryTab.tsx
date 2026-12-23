@@ -43,6 +43,7 @@ export default function ScoreSummaryTab({ courseId, isCourseActive = true }: Sco
         columnAverages,
         labCount,
         assignmentCount,
+        quizCount,
         groupCount,
         weeklyGroupCount,
         weeklySortWeekOptions,
@@ -81,6 +82,7 @@ export default function ScoreSummaryTab({ courseId, isCourseActive = true }: Sco
             columnAverages={columnAverages}
             labCount={labCount}
             assignmentCount={assignmentCount}
+            quizCount={quizCount}
             groupCount={groupCount}
             weeklyGroupCount={weeklyGroupCount}
             weeklySortWeekOptions={weeklySortWeekOptions}

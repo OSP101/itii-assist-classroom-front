@@ -70,7 +70,7 @@ export function useScores(options: UseScoresOptions = {}) {
             setScoreEntries(entries);
 
             // Fetch groups if group assignment
-            if (assignment.assignment_type !== "individual") {
+            if (assignment.assignment_type === "permanent_group" || assignment.assignment_type === "weekly_group") {
                 const groups = await scoreService.getGroupsForAssignment(assignment.id);
                 setGroupsForScore(groups);
             } else {

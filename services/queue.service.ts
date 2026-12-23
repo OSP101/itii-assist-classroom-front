@@ -3,6 +3,7 @@
  */
 
 import api from './api.service';
+import type { AssignmentKind } from './assignment.service';
 import type { QueueSettingsProblem } from '@/lib/queue/session-rules';
 
 // ============================================
@@ -56,7 +57,7 @@ export interface QueueSession {
         id: number;
         name: string;
         max_score: number;
-        assignment_type?: 'individual' | 'permanent_group' | 'weekly_group';
+        assignment_type?: AssignmentKind;
         subItems?: {
             id: number;
             name: string;

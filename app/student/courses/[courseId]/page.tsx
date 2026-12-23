@@ -27,7 +27,7 @@ import { ATTENDANCE_SOURCE_LABEL } from "@/services/leaveRequest.service";
 
 const tabKeys = ["Overview", "Scores", "Attendance", "Leave", "ExamSeats", "Updates"] as const;
 type TabKey = (typeof tabKeys)[number];
-type ScoreCategoryKey = "all" | "lab" | "homework" | "group" | "weekly" | "exams" | "bonus";
+type ScoreCategoryKey = "all" | "lab" | "homework" | "quiz" | "group" | "weekly" | "exams" | "bonus";
 
 const TAB_MAP: Record<string, TabKey> = {
   Overview: "Overview", Scores: "Scores", Attendance: "Attendance", Leave: "Leave", ExamSeats: "ExamSeats", Updates: "Updates",
@@ -569,8 +569,9 @@ export default function StudentCourseDetailPage() {
 
   // ตัวกรองสถานะใช้กับรายการงานเท่านั้น จำนวนบนปุ่มและคะแนนรวมยังนับจากงานทั้งหมดเสมอ
   const groupByType = (list: AssignmentScore[]) => ({
-    lab: list.filter((a) => a.type !== "assignment" && a.type !== "permanent_group" && a.type !== "weekly_group"),
+    lab: list.filter((a) => a.type !== "assignment" && a.type !== "quiz" && a.type !== "permanent_group" && a.type !== "weekly_group"),
     homework: list.filter((a) => a.type === "assignment"),
+    quiz: list.filter((a) => a.type === "quiz"),
     group: list.filter((a) => a.type === "permanent_group"),
     weekly: list.filter((a) => a.type === "weekly_group"),
   });
@@ -582,6 +583,7 @@ export default function StudentCourseDetailPage() {
     { key: "all", label: "ทั้งหมด" },
     { key: "lab", label: "งานในคาบ", count: scoreGroups.lab.length },
     { key: "homework", label: "การบ้าน", count: scoreGroups.homework.length },
+    { key: "quiz", label: "Quiz", count: scoreGroups.quiz.length },
     { key: "group", label: "งานกลุ่ม", count: scoreGroups.group.length },
     { key: "weekly", label: "งานสัปดาห์", count: scoreGroups.weekly.length },
     { key: "exams", label: "คะแนนสอบ", count: course.examScores.length },
@@ -592,6 +594,7 @@ export default function StudentCourseDetailPage() {
   const scoreSections = ([
     { key: "lab" as const, label: "งานในคาบ", items: filteredScoreGroups.lab },
     { key: "homework" as const, label: "การบ้าน", items: filteredScoreGroups.homework },
+    { key: "quiz" as const, label: "Quiz", items: filteredScoreGroups.quiz },
     { key: "group" as const, label: "งานกลุ่ม", items: filteredScoreGroups.group },
     { key: "weekly" as const, label: "งานสัปดาห์", items: filteredScoreGroups.weekly },
   ]).filter((s) => s.items.length > 0 && (selectedScoreCategory === "all" || selectedScoreCategory === s.key));

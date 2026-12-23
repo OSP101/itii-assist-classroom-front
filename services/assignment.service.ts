@@ -21,12 +21,14 @@ export interface LinkedAttendanceSession {
     course_section_id?: number;
 }
 
+export type AssignmentKind = "individual" | "permanent_group" | "weekly_group" | "assignment" | "quiz";
+
 export interface Assignment {
     id: number;
     course_id: string; // nanoid format
     name: string;
     description?: string;
-    assignment_type: 'individual' | 'permanent_group' | 'weekly_group' | 'assignment';
+    assignment_type: AssignmentKind;
     week_number?: number;
     linked_attendance_session_id?: number | null;
     linkedAttendanceSession?: LinkedAttendanceSession | null;
@@ -53,7 +55,7 @@ export interface CreateAssignmentData {
     course_id: string; // nanoid format
     name: string;
     description?: string;
-    assignment_type?: 'individual' | 'permanent_group' | 'weekly_group' | 'assignment';
+    assignment_type?: AssignmentKind;
     week_number?: number;
     linked_attendance_session_id?: number | null; // Legacy single session
     linked_attendance_session_ids?: number[]; // New: array of session IDs
@@ -93,7 +95,7 @@ export interface UpdateAssignmentData {
     name?: string;
     confirm_delete_scores?: boolean;
     description?: string;
-    assignment_type?: 'individual' | 'permanent_group' | 'weekly_group' | 'assignment';
+    assignment_type?: AssignmentKind;
     week_number?: number;
     linked_attendance_session_id?: number | null; // Legacy single session
     linked_attendance_session_ids?: number[]; // New: array of session IDs

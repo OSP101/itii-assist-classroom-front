@@ -91,22 +91,23 @@ export function useScoreSummaryTab({ courseId }: UseScoreSummaryTabProps) {
 
     // Cache data for all tabs - avoid re-fetching when switching
     const [labData, setLabData] = useState<ScoreSummaryMatrix | null>(null);
+    const [quizData, setQuizData] = useState<ScoreSummaryMatrix | null>(null);
     const [assignmentData, setAssignmentData] = useState<ScoreSummaryMatrix | null>(null);
     const [groupData, setGroupData] = useState<ScoreSummaryMatrix | null>(null);
     const [weeklyGroupData, setWeeklyGroupData] = useState<ScoreSummaryMatrix | null>(null);
-    const hasFetchedRef = useRef({ lab: false, assignment: false, group: false, weekly_group: false });
+    const hasFetchedRef = useRef({ lab: false, assignment: false, quiz: false, group: false, weekly_group: false });
 
     // Score detail modal
     const [scoreModal, setScoreModal] = useState<ScoreDetailModal>(INITIAL_SCORE_MODAL);
 
     // Get current matrix data based on selected tab
-    const matrixData = selectedTab === "lab"
-        ? labData
-        : selectedTab === "assignment"
-            ? assignmentData
-            : selectedTab === "group"
-                ? groupData
-                : weeklyGroupData;
+    const matrixData = {
+        lab: labData,
+        assignment: assignmentData,
+        quiz: quizData,
+        group: groupData,
+        weekly_group: weeklyGroupData,
+    }[selectedTab];
 
     // Fetch matrix data (with caching)
     const fetchMatrix = useCallback(async (type: AssignmentTabType, forceRefresh = false, showLoading = true) => {
@@ -120,11 +121,7 @@ export function useScoreSummaryTab({ courseId }: UseScoreSummaryTabProps) {
             // Map tab type to API assignment type
             const apiType = type === "lab"
                 ? "individual"
-                : type === "assignment"
-                    ? "assignment"
-                    : type === "group"
-                        ? "permanent_group"
-                        : "weekly_group";
+                : type === "group" ? "permanent_group" : type;
             const data = await scoreService.getScoreSummaryMatrix(courseId, {
                 assignmentType: apiType,
             });
@@ -132,6 +129,8 @@ export function useScoreSummaryTab({ courseId }: UseScoreSummaryTabProps) {
                 setLabData(data);
             } else if (type === "assignment") {
                 setAssignmentData(data);
+            } else if (type === "quiz") {
+                setQuizData(data);
             } else if (type === "group") {
                 setGroupData(data);
             } else {
@@ -154,7 +153,7 @@ export function useScoreSummaryTab({ courseId }: UseScoreSummaryTabProps) {
 
     // Prefetch remaining tabs so all chip counts are visible on first paint.
     useEffect(() => {
-        const tabs: AssignmentTabType[] = ["lab", "assignment", "group", "weekly_group"];
+        const tabs: AssignmentTabType[] = ["lab", "assignment", "quiz", "group", "weekly_group"];
         const tabsToPrefetch = tabs.filter((tab) => tab !== selectedTab && !hasFetchedRef.current[tab]);
         if (tabsToPrefetch.length === 0) return;
 
@@ -415,6 +414,7 @@ export function useScoreSummaryTab({ courseId }: UseScoreSummaryTabProps) {
         columnAverages,
         labCount,
         assignmentCount,
+        quizCount: quizData?.assignments.length ?? 0,
         groupCount,
         weeklyGroupCount,
         weeklySortWeekOptions,

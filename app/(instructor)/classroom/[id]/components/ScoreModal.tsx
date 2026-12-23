@@ -21,6 +21,7 @@ import scoreEditRequestService from "@/services/scoreEditRequest.service";
 import { useGlobalSettings } from "@/contexts/GlobalSettingsContext";
 import { formatScoreValue, isScoreInputValid, SCORE_INPUT_PATTERN, sanitizeScoreInput } from "@/lib/score-input";
 import type { AssignmentType } from "./types";
+import { QuizScoreImport } from "./assignments/QuizScoreImport";
 
 // Preset reasons for score edit requests
 interface PresetEditReason {
@@ -161,6 +162,7 @@ export default function ScoreModal({
     const [students, setStudents] = useState<Student[]>([]);
     const [groups, setGroups] = useState<Group[]>([]);
     const [searchQuery, setSearchQuery] = useState("");
+    const [showQuizImport, setShowQuizImport] = useState(false);
     const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
     const [selectedGroup, setSelectedGroup] = useState<Group | null>(null);
     const [mainScore, setMainScore] = useState<string>("");
@@ -227,8 +229,8 @@ export default function ScoreModal({
         skippedMembers: [],
     });
 
-    // ✅ FIX: "assignment" and "individual" are both individual assignments
-    // Only "permanent_group" and "weekly_group" are group assignments
+    const canImportQuiz = assignment?.assignment_type === "quiz" && canGradeAssignments && isCourseActive;
+    const isQuizImportView = canImportQuiz && activeTab === "grade" && showQuizImport && scoresData?.assignment.id === assignment?.id;
     const isGroupAssignment = assignment?.assignment_type === "permanent_group" || assignment?.assignment_type === "weekly_group";
     const isPermanentGroup = assignment?.assignment_type === "permanent_group";
     const hasSubItems = assignment?.subItems && assignment.subItems.length > 0;
@@ -326,6 +328,7 @@ export default function ScoreModal({
     };
 
     const resetStates = () => {
+        setShowQuizImport(false);
         setActiveTab(defaultTab);
         setSearchQuery("");
         setSelectedStudent(null);
@@ -2528,6 +2531,8 @@ export default function ScoreModal({
     const getTypeInfo = () => {
         if (!assignment) return { icon: "solar:document-bold", color: "from-blue-400 to-indigo-500" };
         switch (assignment.assignment_type) {
+            case "quiz":
+                return { icon: "solar:checklist-bold", color: "from-blue-400 to-indigo-500" };
             case "individual":
                 return { icon: "solar:user-bold", color: "from-blue-400 to-indigo-500" };
             case "permanent_group":
@@ -2549,6 +2554,9 @@ export default function ScoreModal({
             isOpen={isOpen}
             onClose={onClose}
             size="lg"
+            isDismissable={!isQuizImportView || !isSubmitting}
+            isKeyboardDismissDisabled={isQuizImportView && isSubmitting}
+            hideCloseButton={isQuizImportView && isSubmitting}
             scrollBehavior="outside"
             placement="top-center"
 
@@ -2589,6 +2597,7 @@ export default function ScoreModal({
                             {showBothTabs && (
                             <Tabs
                                 selectedKey={activeTab}
+                                isDisabled={isQuizImportView && isSubmitting}
                                 onSelectionChange={(key) => setActiveTab(key as "grade" | "edit")}
                                 variant="underlined"
                                 classNames={{
@@ -2619,7 +2628,38 @@ export default function ScoreModal({
                             </Tabs>
                             )}
 
-                            {activeTab === "grade" ? (
+                            {canImportQuiz && activeTab === "grade" && scoresData?.assignment.id === assignment.id && (
+                                <Button
+                                    size="sm"
+                                    variant="flat"
+                                    startContent={<Icon icon={isQuizImportView ? "solar:arrow-left-linear" : "solar:clipboard-linear"} />}
+                                    isDisabled={isSubmitting}
+                                    onPress={() => setShowQuizImport((show) => !show)}
+                                >
+                                    {isQuizImportView ? t("ลงคะแนนรายคน", "Grade individually") : t("วางคะแนนจาก Excel", "Paste scores from Excel")}
+                                </Button>
+                            )}
+
+                            {isQuizImportView && scoresData ? (
+                                <QuizScoreImport
+                                    key={assignment.id}
+                                    data={scoresData}
+                                    isEnglish={isEnglish}
+                                    isSubmitting={isSubmitting}
+                                    setIsSubmitting={setIsSubmitting}
+                                    onRefresh={async () => {
+                                        const updated = await scoreService.getScores(assignment.id);
+                                        if (updated) setScoresData(updated);
+                                    }}
+                                    onSaved={() => {
+                                        setSelectedStudent(null);
+                                        setSearchQuery("");
+                                        setExistingScore(null);
+                                        setSubItemExistingScores([]);
+                                        onScoreSubmitted?.();
+                                    }}
+                                />
+                            ) : activeTab === "grade" ? (
                                 /* Grade Tab */
                                 <div className="space-y-5">
                                     {/* Student/Group Selection */}
@@ -4509,10 +4549,10 @@ export default function ScoreModal({
                         )}
 
                         <div className="flex items-center justify-end w-full">
-                            <Button variant="light" onPress={onClose}>
+                            <Button variant="light" isDisabled={isQuizImportView && isSubmitting} onPress={onClose}>
                                 {t("ปิด", "Close")}
                             </Button>
-                            {activeTab === "grade" ? (
+                            {isQuizImportView ? null : activeTab === "grade" ? (
                                 <Button
                                     color="primary"
                                     onPress={() => handleSubmitGrade()}

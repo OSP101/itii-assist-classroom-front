@@ -38,7 +38,7 @@ export interface LocalSubItem {
 
 export interface NewAssignment {
     name: string;
-    assignment_type: "individual" | "permanent_group" | "weekly_group" | "assignment";
+    assignment_type: AssignmentType["assignment_type"];
     week_number?: number;
     hasSubItems: boolean;
     subItems: LocalSubItem[];

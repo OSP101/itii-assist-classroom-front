@@ -54,6 +54,7 @@ export default function AssignmentsTab({
         // Computed
         labAssignments,
         homeworkAssignments,
+        quizAssignments,
         groupAssignments,
         currentAssignments,
         ungradedSummary,
@@ -100,6 +101,7 @@ export default function AssignmentsTab({
             editingAssignment={editingAssignment}
             labAssignments={labAssignments}
             homeworkAssignments={homeworkAssignments}
+            quizAssignments={quizAssignments}
             groupAssignments={groupAssignments}
             currentAssignments={currentAssignments}
             draggingId={draggingId}

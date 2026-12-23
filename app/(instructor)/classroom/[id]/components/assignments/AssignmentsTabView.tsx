@@ -65,6 +65,7 @@ interface AssignmentsTabViewProps {
     // Computed from hook
     labAssignments: AssignmentType[];
     homeworkAssignments: AssignmentType[];
+    quizAssignments: AssignmentType[];
     groupAssignments: AssignmentType[];
     currentAssignments: AssignmentType[];
     // Drag reorder
@@ -116,6 +117,7 @@ function AssignmentsTabViewComponent({
     editingAssignment,
     labAssignments,
     homeworkAssignments,
+    quizAssignments,
     groupAssignments,
     currentAssignments,
     draggingId,
@@ -580,6 +582,19 @@ function AssignmentsTabViewComponent({
                                 }
                             />
                             <Tab
+                                key="quiz"
+                                title={
+                                    <div className="flex items-center gap-2">
+                                        <span>Quiz</span>
+                                        {quizAssignments.length > 0 && (
+                                            <Chip size="sm" variant="flat" className="bg-teal-100 text-teal-800 h-5 min-w-5 px-1">
+                                                {quizAssignments.length}
+                                            </Chip>
+                                        )}
+                                    </div>
+                                }
+                            />
+                            <Tab
                                 key="group"
                                 title={
                                     <div className="flex items-center gap-2">
@@ -746,7 +761,9 @@ function AssignmentsTabViewComponent({
                                                 ? (isEnglish ? "No labs yet" : "ยังไม่มี Lab")
                                                 : activeTab === "assignment"
                                                     ? (isEnglish ? "No assignments yet" : "ยังไม่มี Assignment")
-                                                    : (isEnglish ? "No group work yet" : "ยังไม่มีงานกลุ่ม")}
+                                                    : activeTab === "quiz"
+                                                        ? (isEnglish ? "No quizzes yet" : "ยังไม่มี Quiz")
+                                                        : (isEnglish ? "No group work yet" : "ยังไม่มีงานกลุ่ม")}
                                         </h3>
                                         <p className="mx-auto mb-6 max-w-md text-default-500">
                                             {isEnglish ? "Create grading items for your students." : "สร้างงานเพื่อกำหนดหัวข้อการลงคะแนนให้นักศึกษา"}
@@ -898,7 +915,10 @@ function AssignmentsTabViewComponent({
                 onClose={onCloseAssignmentModal}
                 courseId={courseId}
                 editingAssignment={editingAssignment}
-                onSuccess={onAssignmentSaved}
+                onSuccess={(type) => {
+                    if (type === "quiz") onSetActiveTab("quiz");
+                    onAssignmentSaved();
+                }}
                 weeklyTeams={weeklyTeams}
                 isCourseActive={isCourseActive}
             />
